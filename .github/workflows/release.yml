@@ -1,0 +1,42 @@
+# Copyright © 2026 Stony Grey LLC.
+# SPDX-License-Identifier: MIT
+#
+# A pushed tag v<version> tests, packs, and publishes StonyGrey.McuMgr.
+# The publish step runs only when the NUGET_API_KEY secret exists and is a
+# dry run otherwise.
+#
+# The job runs on macOS because the package's Bluetooth code targets iOS and
+# macOS, and those targets build only where Xcode is installed.
+
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+jobs:
+  nuget:
+    name: NuGet
+    runs-on: macos-latest
+    env:
+      NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: lib/check-versions "${GITHUB_REF_NAME#v}"
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - run: dotnet workload restore src/StonyGrey.McuMgr/StonyGrey.McuMgr.csproj
+      - run: dotnet test tests/StonyGrey.McuMgr.Tests
+      - run: lib/pack-nuget
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nuget
+          path: |
+            artifacts/*.nupkg
+            artifacts/*.snupkg
+      - name: Publish (dry run without NUGET_API_KEY)
+        run: |
+          if [ -n "$NUGET_API_KEY" ]; then lib/publish-nuget; else echo "dry run: NUGET_API_KEY is not set; package built but not pushed"; fi

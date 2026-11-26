@@ -1,0 +1,59 @@
+#!/bin/bash
+# Copyright © 2026 Stony Grey LLC.
+# SPDX-License-Identifier: MIT
+# Packs StonyGrey.McuMgr and pushes it to nuget.org.
+#
+# Usage: lib/publish-nuget
+#
+# Stops unless the working tree is clean, the current commit has the tag
+# v<Version> from Directory.Build.props, and origin has that tag.
+#
+# Requires an API key (create at https://www.nuget.org/account/apikeys with
+# Push new packages and package versions). The key is read from
+# NUGET_API_KEY, or from the file ~/.nuget.org.api.key when the variable is
+# not set. This script does not write the key to a file.
+#
+# Optional: NUGET_SOURCE  (default https://api.nuget.org/v3/index.json)
+set -euo pipefail
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+cd "$SCRIPT_DIR/.."
+
+KEY_FILE="$HOME/.nuget.org.api.key"
+if [[ -z "${NUGET_API_KEY:-}" && -r "$KEY_FILE" ]]; then
+  NUGET_API_KEY="$(tr -d '[:space:]' < "$KEY_FILE")"
+fi
+if [[ -z "${NUGET_API_KEY:-}" ]]; then
+  echo "NUGET_API_KEY is not set and $KEY_FILE does not exist. Create a key at https://www.nuget.org/account/apikeys" >&2
+  exit 1
+fi
+
+VERSION="$(sed -n 's/.*<Version>\(.*\)<\/Version>.*/\1/p' Directory.Build.props)"
+TAG="v$VERSION"
+
+# The package records the commit it was built from, so that commit has to be
+# the one the tag names, and the tag has to be on GitHub.
+if [[ -n "$(git status --porcelain)" ]]; then
+  echo "The working tree has changes that are not committed." >&2
+  exit 1
+fi
+HEAD_TAGS="$(git tag --points-at HEAD)"
+if ! grep -qx "$TAG" <<< "$HEAD_TAGS"; then
+  echo "The current commit does not have the tag $TAG. Run: git tag $TAG" >&2
+  exit 1
+fi
+# An annotated tag is listed with ^{} for the commit it names.
+HEAD_COMMIT="$(git rev-parse HEAD)"
+REMOTE_TAG="$(git ls-remote origin "refs/tags/$TAG" "refs/tags/$TAG^{}" | cut -f1)"
+if ! grep -qx "$HEAD_COMMIT" <<< "$REMOTE_TAG"; then
+  echo "The tag $TAG is not on origin at this commit. Run: git push origin $TAG" >&2
+  exit 1
+fi
+
+"$SCRIPT_DIR/pack-nuget"
+
+SOURCE="${NUGET_SOURCE:-https://api.nuget.org/v3/index.json}"
+
+# The push of the .nupkg also pushes the .snupkg beside it.
+nupkg="artifacts/StonyGrey.McuMgr.$VERSION.nupkg"
+dotnet nuget push "$nupkg" --api-key "$NUGET_API_KEY" --source "$SOURCE"
+echo "published: $nupkg → $SOURCE"

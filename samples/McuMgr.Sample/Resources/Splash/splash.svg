@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="456" height="456" viewBox="0 0 456 456" xmlns="http://www.w3.org/2000/svg">
+  <!-- A chip with three pins on each side, and inside it an arrow down to
+       a line: an image written to a device. -->
+  <path d="M188 148 V122 M228 148 V122 M268 148 V122 M188 308 V334 M228 308 V334 M268 308 V334 M148 188 H122 M148 228 H122 M148 268 H122 M308 188 H334 M308 228 H334 M308 268 H334" fill="none" stroke="#F4F1EA" stroke-width="14" stroke-linecap="round"/>
+  <rect x="148" y="148" width="160" height="160" rx="24" fill="#F4F1EA"/>
+  <path d="M228 180 V252 M198 224 L228 254 L258 224 M196 282 H260" fill="none" stroke="#2F3E46" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

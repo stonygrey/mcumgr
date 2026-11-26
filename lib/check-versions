@@ -1,0 +1,25 @@
+#!/bin/bash
+# Copyright © 2026 Stony Grey LLC.
+# SPDX-License-Identifier: MIT
+#
+# Checks that <Version> in Directory.Build.props, which is the version of
+# the package, equals the given version. The release workflow passes the
+# tag's version.
+#
+# Usage: lib/check-versions <version>      e.g. lib/check-versions 0.1.0
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+
+if [[ $# -ne 1 ]]; then
+  echo "usage: lib/check-versions <version>" >&2
+  exit 2
+fi
+
+expected="${1#v}"
+actual="$(sed -n 's/.*<Version>\(.*\)<\/Version>.*/\1/p' "$ROOT/Directory.Build.props")"
+
+if [[ "$actual" != "$expected" ]]; then
+  echo "MISMATCH Directory.Build.props <Version> is ${actual:-<none>} (expected $expected)" >&2
+  exit 1
+fi
+echo "Directory.Build.props <Version> is $expected"

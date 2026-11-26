@@ -1,0 +1,63 @@
+#!/bin/bash
+# Copyright © 2026 Stony Grey LLC.
+# SPDX-License-Identifier: MIT
+# Builds smith, the command-line tool, as a program that runs with no .NET
+# installed, with the serial, UDP, and Bluetooth transports.
+#
+# Usage: lib/publish-smith [macos|windows]
+#   macos     artifacts/smith-macos/smith.app, for Apple silicon. The program
+#             is smith.app/Contents/MacOS/smith. It is an application bundle
+#             because macOS gives Bluetooth only to a bundle whose Info.plist
+#             has a usage description. Builds on macOS only.
+#   windows   artifacts/smith-windows/smith.exe, one file, for x64.
+#
+# With no argument the target is the system the script runs on.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+PROJECT=src/StonyGrey.McuMgr.Cli/StonyGrey.McuMgr.Cli.csproj
+
+# ContinuousIntegrationBuild makes the compiler write source paths relative to
+# the repository root, so the program contains no path of this machine.
+
+TARGET="${1:-}"
+if [[ -z "$TARGET" ]]; then
+  # Git Bash on Windows reports MINGW or MSYS.
+  case "$(uname -s)" in
+    Darwin) TARGET=macos ;;
+    MINGW*|MSYS*|CYGWIN*) TARGET=windows ;;
+  esac
+fi
+
+case "$TARGET" in
+  macos)
+    OUT="$(pwd)/artifacts/smith-macos"
+    rm -rf "$OUT"
+    dotnet publish "$PROJECT" -c Release -f net11.0-macos -r osx-arm64 -p:CreatePackage=false \
+      -p:ContinuousIntegrationBuild=true
+    # The macOS build leaves the bundle in the project's bin directory
+    # whatever output directory is given.
+    mkdir -p "$OUT"
+    ditto src/StonyGrey.McuMgr.Cli/bin/Release/net11.0-macos/osx-arm64/smith.app "$OUT/smith.app"
+    # The linker records the paths of this machine's object files in the
+    # executable's debug symbols. strip removes them, which invalidates the
+    # signature, so the bundle is signed again, ad hoc.
+    strip -S "$OUT/smith.app/Contents/MacOS/smith"
+    codesign --force --sign - "$OUT/smith.app"
+    echo "published: $OUT/smith.app/Contents/MacOS/smith"
+    ;;
+  windows)
+    OUT="$(pwd)/artifacts/smith-windows"
+    rm -rf "$OUT"
+    dotnet publish "$PROJECT" -c Release -f net11.0-windows10.0.26100.0 -r win-x64 -o "$OUT" \
+      --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true \
+      -p:DebugType=embedded -p:ContinuousIntegrationBuild=true
+    # The publish also copies the library's XML documentation file.
+    rm -f "$OUT"/*.xml
+    echo "published: $OUT/smith.exe"
+    ;;
+  *)
+    echo "Usage: lib/publish-smith [macos|windows]" >&2
+    exit 2
+    ;;
+esac

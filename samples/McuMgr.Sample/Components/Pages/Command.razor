@@ -1,0 +1,102 @@
+@* Copyright © 2026 Stony Grey LLC. SPDX-License-Identifier: MIT *@
+@page "/command/{Group}/{Name}"
+@inherits ViewComponent
+@inject DeviceViewModel Device
+
+@* One command: a field for each parameter, the Run button, and what the
+   device returned. *@
+<PageHeader Title="@_model.Title" HasBack="true" />
+<main>
+    <p>@_model.Command.Description</p>
+
+    @foreach (var input in _model.Inputs)
+    {
+        @if (input.IsFile)
+        {
+            <div>
+                <strong>@input.Label</strong>
+                <p class="detail">@input.Parameter.Description</p>
+            </div>
+            <div class="buttons">
+                <FluentButton id="@($"choose-{input.Parameter.Name}")" OnClick="@(() => _model.ChooseFile.Execute(input).Subscribe())">Choose file</FluentButton>
+                <span>@input.FileName</span>
+            </div>
+        }
+        else
+        {
+            <FluentTextInput Id="@($"input-{input.Parameter.Name}")"
+                             Label="@input.Label"
+                             Message="@input.Parameter.Description"
+                             MessageCondition="@(_ => true)"
+                             Value="@input.Text"
+                             ValueChanged="@(value => input.Text = value ?? string.Empty)"
+                             Spellcheck="false"
+                             AutoComplete="off"
+                             Width="100%" />
+        }
+    }
+
+    <div class="buttons">
+        <FluentButton id="run" Appearance="ButtonAppearance.Primary" Disabled="@_model.IsRunning" OnClick="@(() => _model.Run.Execute().Subscribe())">Run</FluentButton>
+        @if (_model.IsRunning)
+        {
+            <FluentSpinner Size="SpinnerSize.Tiny" />
+        }
+        @if (_model.HasFile)
+        {
+            <FluentButton id="save" OnClick="@(() => _model.Save.Execute().Subscribe())">Save or share the file</FluentButton>
+        }
+    </div>
+
+    @if (_model.Status.Length > 0)
+    {
+        <pre id="status">@_model.Status</pre>
+    }
+
+    @if (_model.Report is { Columns: { } columns, Rows: { } rows })
+    {
+        <div class="table">
+            <table id="table">
+                <thead>
+                    <tr>
+                        @foreach (var column in columns)
+                        {
+                            <th>@column</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in rows)
+                    {
+                        <tr>
+                            @foreach (var cell in row)
+                            {
+                                <td>@cell</td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</main>
+
+@code {
+    private CommandViewModel _model = null!;
+
+    [Parameter]
+    public string Group { get; set; } = string.Empty;
+
+    [Parameter]
+    public string Name { get; set; } = string.Empty;
+
+    protected override void OnInitialized()
+    {
+        _model = Device.Open(DeviceCommands.All.First(c => c.Group == Group && c.Name == Name));
+        Watch(_model);
+        foreach (var input in _model.Inputs)
+        {
+            Watch(input);
+        }
+    }
+}

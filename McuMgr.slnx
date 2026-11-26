@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/StonyGrey.McuMgr/StonyGrey.McuMgr.csproj" />
+    <Project Path="src/StonyGrey.McuMgr.Cli/StonyGrey.McuMgr.Cli.csproj" />
+    <Project Path="src/StonyGrey.McuMgr.Core/StonyGrey.McuMgr.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/StonyGrey.McuMgr.Tests/StonyGrey.McuMgr.Tests.csproj" />
+    <Project Path="tests/McuMgr.Check/McuMgr.Check.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/McuMgr.Sample/McuMgr.Sample.csproj" />
+  </Folder>
+</Solution>

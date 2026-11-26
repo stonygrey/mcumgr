@@ -1,0 +1,18 @@
+<Project>
+  <!-- Copy this file to Directory.Build.local.props, which .gitignore lists,
+       and fill in the values from your Apple Developer account. An iOS
+       device build and a Mac Catalyst build need it. Android and Windows
+       do not. -->
+  <PropertyGroup>
+    <!-- The team ID from https://developer.apple.com/account, under Membership. -->
+    <DevelopmentTeam>YOURTEAMID</DevelopmentTeam>
+
+    <!-- The signing identity, by its full name. With more than one Apple
+         Development certificate in the keychain, name the one to use, so
+         that the build does not choose between them. -->
+    <!-- <CodesignKey>Apple Development: Your Name (XXXXXXXXXX)</CodesignKey> -->
+
+    <!-- A bundle identifier registered to that team. -->
+    <!-- <ApplicationId>com.example.mcumgr.sample</ApplicationId> -->
+  </PropertyGroup>
+</Project>

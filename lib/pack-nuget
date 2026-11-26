@@ -1,0 +1,18 @@
+#!/bin/bash
+# Copyright © 2026 Stony Grey LLC.
+# SPDX-License-Identifier: MIT
+# Packs StonyGrey.McuMgr as Release into artifacts/, after deleting the
+# package of an earlier run from it.
+#
+# Usage: lib/pack-nuget
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+OUT="$(pwd)/artifacts"
+mkdir -p "$OUT"
+rm -f "$OUT"/StonyGrey.McuMgr.*.nupkg "$OUT"/StonyGrey.McuMgr.*.snupkg
+
+dotnet pack src/StonyGrey.McuMgr/StonyGrey.McuMgr.csproj -c Release -o "$OUT"
+
+echo "packed:"
+ls -1 "$OUT"/StonyGrey.McuMgr.*nupkg

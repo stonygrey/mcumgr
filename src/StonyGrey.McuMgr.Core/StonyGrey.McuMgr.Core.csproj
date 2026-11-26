@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- What the command-line tool and the MAUI application share: the device
+       session, the firmware update, and the definition of every command.
+       It has no user interface and no transport of its own. It is not a
+       package. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>StonyGrey.McuMgr.Core</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Reactive" Version="7.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\StonyGrey.McuMgr\StonyGrey.McuMgr.csproj" />
+  </ItemGroup>
+
+</Project>

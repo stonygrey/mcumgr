@@ -1,0 +1,55 @@
+@* Copyright © 2026 Stony Grey LLC. SPDX-License-Identifier: MIT *@
+@page "/"
+@inherits ViewComponent
+@inject ScanViewModel Model
+@inject DeviceViewModel Device
+@inject NavigationManager Navigation
+
+@* The scan list. A tap on a device connects to it and shows the device page. *@
+<PageHeader Title="Devices" />
+<main>
+    <div class="buttons">
+        <FluentButton id="scan" Appearance="ButtonAppearance.Primary" OnClick="@(() => Model.ToggleScan.Execute().Subscribe())">
+            @(Model.State.IsScanning ? "Stop scanning" : "Scan")
+        </FluentButton>
+        @if (Model.IsConnecting)
+        {
+            <FluentSpinner Size="SpinnerSize.Tiny" />
+        }
+    </div>
+    <p id="status">@Model.Status</p>
+    @if (Model.State.Found.Count > 0)
+    {
+        <div class="rows" id="found">
+            @foreach (var device in Model.State.Found)
+            {
+                <button @key="device.Id" @onclick="@(() => Connect(device))">
+                    <strong>@(device.Name.Length > 0 ? device.Name : "(no name)")</strong>
+                    <span class="detail">@device.Id, @device.Rssi dBm</span>
+                </button>
+            }
+        </div>
+    }
+</main>
+
+@code {
+    protected override void OnInitialized()
+    {
+        Watch(Model);
+
+        // This page is shown at the start, and again when the user leaves
+        // the device page. The second closes the connection.
+        if (Device.State.Name is not null)
+        {
+            Device.Disconnect.Execute().Subscribe();
+        }
+    }
+
+    private async Task Connect(BluetoothDevice device)
+    {
+        if (await Model.Connect.Execute(device))
+        {
+            await InvokeAsync(() => Navigation.NavigateTo("device"));
+        }
+    }
+}

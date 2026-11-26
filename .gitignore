@@ -1,0 +1,24 @@
+# .NET build output
+[Bb]in/
+[Oo]bj/
+artifacts/
+*.nupkg
+*.snupkg
+*.binlog
+*.user
+*.DotSettings.user
+
+# Apple signing settings of one machine (copy the .example file)
+**/Directory.Build.local.props
+
+# Editors
+.idea/
+.vs/
+.vscode/
+
+# macOS
+.DS_Store
+
+# Test firmware build output and images
+firmware/build*/
+firmware/images/

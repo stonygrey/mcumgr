@@ -1,0 +1,3 @@
+# The firmware build is a bash script. With CRLF line ends, which Git for
+# Windows writes by default, bash does not run it.
+firmware/build text eol=lf

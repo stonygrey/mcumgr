@@ -1,0 +1,36 @@
+<Project>
+
+  <!-- The version of the package this repository builds. -->
+  <PropertyGroup>
+    <Version>0.1.0</Version>
+    <Authors>Stony Grey LLC</Authors>
+    <Copyright>Copyright © 2026 Stony Grey LLC.</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageTags>mcumgr;smp;zephyr;mcuboot;dfu;firmware;nordic;nrf</PackageTags>
+    <PackageProjectUrl>https://github.com/stonygrey/mcumgr</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/stonygrey/mcumgr</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <!-- src/icon.png is the sample application's icon: appiconfg.svg drawn
+         over appicon.svg, at 512 by 512 pixels.
+         StonyGrey.McuMgr.csproj packs it. -->
+    <PackageIcon>icon.png</PackageIcon>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Configurations>Debug;Release</Configurations>
+  </PropertyGroup>
+
+  <!-- Source Link writes the repository URL and the commit into the
+       package, and the symbol files go into a .snupkg beside it. -->
+  <PropertyGroup>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <!-- dotnet pack sets _IsPacking. With ContinuousIntegrationBuild the
+         compiler writes source paths as /_/src/..., so a package contains
+         no path of the machine that built it. Other builds keep the real
+         paths, which a debugger needs. -->
+    <ContinuousIntegrationBuild Condition="'$(_IsPacking)' == 'true' Or '$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,6 @@
+<Project>
+  <!-- Signing settings of this machine, which .gitignore lists. Copy
+       Directory.Build.local.props.example and fill in the Apple team. -->
+  <Import Project="$(MSBuildThisFileDirectory)Directory.Build.local.props"
+          Condition="Exists('$(MSBuildThisFileDirectory)Directory.Build.local.props')" />
+</Project>

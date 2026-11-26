@@ -1,0 +1,55 @@
+@* Copyright © 2026 Stony Grey LLC. SPDX-License-Identifier: MIT *@
+@page "/device"
+@inherits ViewComponent
+@inject DeviceViewModel Model
+@inject NavigationManager Navigation
+
+@* The connected device: the firmware update, and the commands by group. A
+   tap on a command shows its page. *@
+<PageHeader Title="@(Model.State.Name ?? "No device")" HasBack="true" />
+<main>
+    <p id="connection" class="detail">
+        @(Model.State.Name is null ? "Not connected" : Model.State.IsConnected ? "Connected" : "The connection is closed. The next command opens it again.")
+    </p>
+
+    <FluentCard>
+        <FluentStack Orientation="Orientation.Vertical" VerticalGap="10px">
+            <FluentText Weight="TextWeight.Semibold" Size="TextSize.Size400">Firmware update</FluentText>
+            <span id="image-name">@Model.ImageName</span>
+            <div class="buttons">
+                <FluentButton id="choose-image" Disabled="@Disabled(Model.ChooseImage)" OnClick="@(() => Model.ChooseImage.Execute().Subscribe())">Choose image</FluentButton>
+                <FluentButton id="update" Appearance="ButtonAppearance.Primary" Disabled="@Disabled(Model.StartUpdate)" OnClick="@(() => Model.StartUpdate.Execute().Subscribe())">Update</FluentButton>
+                <FluentButton id="cancel-update" Disabled="@Disabled(Model.CancelUpdate)" OnClick="@(() => Model.CancelUpdate.Execute().Subscribe())">Cancel</FluentButton>
+            </div>
+            @if (Model.Update.IsRunning)
+            {
+                <FluentProgressBar id="progress" Min="0" Max="100" Value="@((int)(Model.Update.Fraction * 100))" Width="100%" />
+            }
+            <span id="update-status">@Model.UpdateStatus</span>
+        </FluentStack>
+    </FluentCard>
+
+    @foreach (var group in Model.Groups)
+    {
+        <h2>@group.Name</h2>
+        <div class="rows">
+            @foreach (var command in group)
+            {
+                <button id="@($"{command.Group}-{command.Name}")" @onclick="@(() => Navigation.NavigateTo($"command/{command.Group}/{command.Name}"))">
+                    <strong>@command.Name</strong>
+                    <span class="detail">@command.Description</span>
+                </button>
+            }
+        </div>
+    }
+</main>
+
+@code {
+    protected override void OnInitialized()
+    {
+        Watch(Model);
+        Watch(Model.ChooseImage.CanExecute);
+        Watch(Model.StartUpdate.CanExecute);
+        Watch(Model.CancelUpdate.CanExecute);
+    }
+}

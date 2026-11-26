@@ -1,0 +1,25 @@
+/*
+ * Copyright © 2026 Stony Grey LLC.
+ * SPDX-License-Identifier: MIT
+ *
+ * The UART of the kit's USB serial port uses RTS and CTS. The on-board
+ * debugger, which is that port, loses data from a line longer than 64 bytes
+ * without them, and an MCUmgr serial line is up to 127 bytes.
+ *
+ * The date and time commands of the OS group read and set the device with
+ * the rtc alias. The kit has no such device, so the alias names an emulated
+ * clock that counts from the system clock.
+ */
+&uart0 {
+	hw-flow-control;
+};
+
+/ {
+	rtc_emul: rtc-emul {
+		compatible = "zephyr,rtc-emul";
+	};
+
+	aliases {
+		rtc = &rtc_emul;
+	};
+};

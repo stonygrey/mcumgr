@@ -1,0 +1,69 @@
+#!/bin/bash
+# Copyright © 2026 Stony Grey LLC.
+# SPDX-License-Identifier: MIT
+# Builds the test server (firmware/smp_server) with the nRF Connect SDK.
+#
+# Usage: firmware/build [version] [--pristine] [--flash]
+#   version      the image version, x.y.z (default 1.0.0). Each board and
+#                version is built in its own directory,
+#                firmware/build-<kit>-<version>.
+#   --pristine   full rebuild
+#   --flash      write MCUboot and the server to the attached kit
+#
+# Environment overrides:
+#   NCS_VERSION  nRF Connect SDK version   (default v3.4.0)
+#   BOARD        Zephyr board target       (default nrf52840dk/nrf52840;
+#                                           nrf54l15dk/nrf54l15/cpuapp is the other)
+#   NCS_ROOT     SDK install root          (default /opt/nordic/ncs or ~/ncs)
+#   SNR          J-Link serial number of the kit to flash
+#
+# The update image for a client to send is copied to
+# firmware/images/smp_server-<kit>-<version>.signed.bin, where <kit> is the
+# first part of BOARD.
+set -euo pipefail
+cd "$(dirname "$0")"
+
+export PATH="$HOME/bin:$PATH"
+
+NCS_VERSION="${NCS_VERSION:-v3.4.0}"
+BOARD="${BOARD:-nrf52840dk/nrf52840}"
+
+if [[ -z "${NCS_ROOT:-}" ]]; then
+  for candidate in /opt/nordic/ncs "$HOME/ncs"; do
+    if [[ -d "$candidate/$NCS_VERSION" ]]; then
+      NCS_ROOT="$candidate"
+      break
+    fi
+  done
+  NCS_ROOT="${NCS_ROOT:-/opt/nordic/ncs}"
+fi
+
+VERSION="1.0.0"
+PRISTINE=""
+FLASH=""
+for arg in "$@"; do
+  case "$arg" in
+    --pristine) PRISTINE="--pristine" ;;
+    --flash) FLASH="yes" ;;
+    [0-9]*.[0-9]*.[0-9]*) VERSION="$arg" ;;
+    *) echo "Usage: firmware/build [version] [--pristine] [--flash]" >&2; exit 2 ;;
+  esac
+done
+
+APP_DIR="$(pwd)/smp_server"
+KIT="${BOARD%%/*}"
+BUILD_DIR="$(pwd)/build-$KIT-$VERSION"
+WORKSPACE="$NCS_ROOT/$NCS_VERSION"
+
+nrfutil sdk-manager toolchain launch --ncs-version "$NCS_VERSION" -- bash -c \
+  "cd '$WORKSPACE' && west build -b '$BOARD' -d '$BUILD_DIR' '$APP_DIR' $PRISTINE -- \
+     -Dsmp_server_CONFIG_MCUBOOT_IMGTOOL_SIGN_VERSION='\"$VERSION\"'"
+
+mkdir -p images
+cp "$BUILD_DIR/smp_server/zephyr/zephyr.signed.bin" "images/smp_server-$KIT-$VERSION.signed.bin"
+echo "update image: $(pwd)/images/smp_server-$KIT-$VERSION.signed.bin"
+
+if [[ -n "$FLASH" ]]; then
+  nrfutil sdk-manager toolchain launch --ncs-version "$NCS_VERSION" -- bash -c \
+    "cd '$WORKSPACE' && west flash -d '$BUILD_DIR' --erase ${SNR:+--dev-id $SNR}"
+fi

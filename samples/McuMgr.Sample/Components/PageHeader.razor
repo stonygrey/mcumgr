@@ -1,0 +1,36 @@
+@* Copyright © 2026 Stony Grey LLC. SPDX-License-Identifier: MIT *@
+@inject IJSRuntime Script
+
+@* The Back button moves through the web view's history, as the Android
+   back button does. *@
+<header>
+    @if (HasBack)
+    {
+        <FluentButton id="back" Appearance="ButtonAppearance.Subtle" IconOnly="true" Title="Back" aria-label="Back" OnClick="Back">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12.5 4 L6.5 10 L12.5 16" />
+            </svg>
+        </FluentButton>
+    }
+    <h1>@Title</h1>
+</header>
+
+@code {
+    private async Task Back()
+    {
+        try
+        {
+            await Script.InvokeVoidAsync("history.back");
+        }
+        catch (JSDisconnectedException)
+        {
+            // The web view closed while the call was pending.
+        }
+    }
+
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public bool HasBack { get; set; }
+}

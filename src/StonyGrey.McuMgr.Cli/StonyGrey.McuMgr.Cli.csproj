@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- The net11.0 build has the serial and UDP transports and runs on any
+         system. The Windows and macOS builds add Bluetooth, which those
+         systems give only to a program built for them. The tool is not a
+         package: lib/publish-smith builds the program. -->
+    <TargetFrameworks>net11.0;net11.0-windows10.0.26100.0;net11.0-macos</TargetFrameworks>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <RootNamespace>StonyGrey.McuMgr.Cli</RootNamespace>
+    <AssemblyName>smith</AssemblyName>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net11.0-macos'">
+    <SupportedOSPlatformVersion>14.0</SupportedOSPlatformVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net11.0-windows10.0.26100.0'">
+    <SupportedOSPlatformVersion>10.0.22621.0</SupportedOSPlatformVersion>
+    <TargetPlatformMinVersion>10.0.22621.0</TargetPlatformMinVersion>
+    <WindowsSdkPackageVersion>10.0.26100.87</WindowsSdkPackageVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Spectre.Console" Version="0.57.2" />
+    <PackageReference Include="System.IO.Ports" Version="11.0.0" />
+    <PackageReference Include="System.CommandLine" Version="3.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\StonyGrey.McuMgr\StonyGrey.McuMgr.csproj" />
+    <ProjectReference Include="..\StonyGrey.McuMgr.Core\StonyGrey.McuMgr.Core.csproj" />
+  </ItemGroup>
+
+</Project>

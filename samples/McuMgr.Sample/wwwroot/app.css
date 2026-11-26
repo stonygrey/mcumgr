@@ -1,0 +1,146 @@
+/* Copyright © 2026 Stony Grey LLC. SPDX-License-Identifier: MIT */
+
+/* The colours and the type are the Fluent tokens the component library
+   defines, so the page follows the library's theme. */
+html, body {
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    font-family: var(--fontFamilyBase, system-ui, sans-serif);
+    font-size: var(--fontSizeBase300, 14px);
+    color: var(--colorNeutralForeground1, #242424);
+    background: var(--colorNeutralBackground2, #fafafa);
+}
+
+/* The header keeps its place and the content below it scrolls. The web
+   view does not scroll the document itself on every platform. */
+#app {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+header {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: calc(env(safe-area-inset-top) + 10px) 16px 10px;
+    background: var(--colorNeutralBackground1, #fff);
+    border-bottom: 1px solid var(--colorNeutralStroke2, #e0e0e0);
+}
+
+/* The library's base stylesheet sets heading sizes, so these rules name
+   the parent element to take precedence. */
+header h1 {
+    margin: 0;
+    font-size: var(--fontSizeBase500, 20px);
+    font-weight: var(--fontWeightSemibold, 600);
+}
+
+/* The content is 720px wide at most, and the side padding centres it. */
+main {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px max(16px, calc((100% - 720px) / 2)) calc(env(safe-area-inset-bottom) + 16px);
+}
+
+main > * {
+    flex: none;
+}
+
+main h2 {
+    margin: 12px 0 0;
+    line-height: 1.4;
+    font-size: var(--fontSizeBase200, 12px);
+    font-weight: var(--fontWeightSemibold, 600);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--colorNeutralForeground3, #616161);
+}
+
+p {
+    margin: 0;
+}
+
+.detail {
+    font-size: var(--fontSizeBase200, 12px);
+    color: var(--colorNeutralForeground3, #616161);
+}
+
+.buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+/* A list of rows the user taps: the devices found, and the commands. */
+.rows {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--colorNeutralStroke2, #e0e0e0);
+    border-radius: var(--borderRadiusLarge, 8px);
+    background: var(--colorNeutralBackground1, #fff);
+    overflow: hidden;
+}
+
+.rows button {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px 14px;
+    border: 0;
+    border-top: 1px solid var(--colorNeutralStroke2, #e0e0e0);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.rows button:first-child {
+    border-top: 0;
+}
+
+.rows button:hover {
+    background: var(--colorNeutralBackground1Hover, #f5f5f5);
+}
+
+.rows button:active {
+    background: var(--colorNeutralBackground1Pressed, #e0e0e0);
+}
+
+.rows strong {
+    font-weight: var(--fontWeightSemibold, 600);
+}
+
+pre, td {
+    font-family: var(--fontFamilyMonospace, ui-monospace, monospace);
+}
+
+pre {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.table {
+    overflow-x: auto;
+}
+
+table {
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 6px 16px 6px 0;
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--colorNeutralStroke2, #e0e0e0);
+}
